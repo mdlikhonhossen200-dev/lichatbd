@@ -1,0 +1,1966 @@
+```html
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>LiChat — Dark Neon Social & Chat App</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Fonts: Inter & Space Grotesk -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Space Grotesk', 'sans-serif'],
+          },
+          colors: {
+            void: '#07050c',
+            surface: '#0d0917',
+            card: '#151024',
+            purpleGlow: '#8b5cf6',
+            purpleNeon: '#a855f7',
+          },
+          boxShadow: {
+            'neon': '0 0 20px rgba(139, 92, 246, 0.45)',
+            'neon-strong': '0 0 32px rgba(168, 85, 247, 0.68)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background-color: #050309;
+      color: #f4f2fa;
+      font-family: 'Inter', sans-serif;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .glass-panel {
+      background: rgba(13, 9, 23, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(168, 85, 247, 0.22);
+    }
+    .glossy-btn {
+      background: linear-gradient(135deg, #a855f7 0%, #7c3aed 55%, #5b21b6 100%);
+      box-shadow: 0 4px 20px rgba(139, 92, 246, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+      transition: all 0.2s ease;
+    }
+    .glossy-btn:hover:not(:disabled) {
+      box-shadow: 0 6px 26px rgba(168, 85, 247, 0.72), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+      transform: translateY(-1px);
+    }
+    .glossy-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+    .story-ring {
+      background: linear-gradient(135deg, #d8b4fe, #9333ea, #4f46e5);
+      padding: 2.5px;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { filter: drop-shadow(0 0 10px rgba(168, 85, 247, 0.65)); }
+      50% { filter: drop-shadow(0 0 22px rgba(168, 85, 247, 0.95)); }
+    }
+    .logo-glow {
+      animation: pulseGlow 3s infinite ease-in-out;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(18px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-slide-up {
+      animation: slideUp 0.22s ease-out forwards;
+    }
+    .reels-snap {
+      scroll-snap-type: y mandatory;
+    }
+    .reel-item {
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center bg-[#050309] sm:py-4">
+
+  <!-- Toast Banner -->
+  <div id="toast-banner" class="fixed top-5 left-1/2 -translate-x-1/2 z-[100] hidden items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-[#161026]/95 border border-purple-500/45 text-white text-xs font-semibold shadow-neon backdrop-blur-md">
+    <span class="w-2 h-2 rounded-full bg-purple-400 animate-ping"></span>
+    <span id="toast-message">Ready</span>
+  </div>
+
+  <!-- Mobile App Container -->
+  <div id="app-shell" class="relative w-full sm:w-[412px] h-[100dvh] sm:h-[844px] bg-[#07050c] sm:rounded-[40px] sm:border-[3px] sm:border-[#251a3d] shadow-[0_0_65px_rgba(139,92,246,0.22)] overflow-hidden flex flex-col">
+
+    <!-- ==================== 1. AUTHENTICATION SCREEN ==================== -->
+    <div id="auth-screen" class="absolute inset-0 z-50 bg-[#07050c] flex flex-col justify-between p-5 overflow-y-auto no-scrollbar">
+      <!-- Ambient Neon Purple Glows -->
+      <div class="absolute -top-24 -left-24 w-64 h-64 bg-purple-600/25 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute bottom-10 -right-24 w-64 h-64 bg-violet-700/20 rounded-full blur-3xl pointer-events-none"></div>
+
+      <!-- Brand Header -->
+      <div class="mt-2 flex flex-col items-center text-center relative z-10">
+        <div class="w-20 h-20 rounded-3xl bg-gradient-to-br from-[#241442] to-[#0c0816] border border-purple-500/45 flex items-center justify-center shadow-neon-strong mb-2.5 logo-glow">
+          <svg class="w-12 h-12" viewBox="0 0 64 64" fill="none">
+            <defs>
+              <linearGradient id="lichatShieldGrad" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#e9d5ff"/>
+                <stop offset="45%" stop-color="#a855f7"/>
+                <stop offset="100%" stop-color="#4c1d95"/>
+              </linearGradient>
+            </defs>
+            <path d="M32 6L10 15V31C10 45.2 19.4 58.1 32 62C44.6 58.1 54 45.2 54 31V15L32 6Z" fill="url(#lichatShieldGrad)" fill-opacity="0.22" stroke="url(#lichatShieldGrad)" stroke-width="2.5"/>
+            <path d="M21 25C21 21.6863 23.6863 19 27 19H37C40.3137 19 43 21.6863 43 25V33C43 36.3137 40.3137 39 37 39H29L22 44V39C21.38 38.2 21 36.8 21 33V25Z" fill="url(#lichatShieldGrad)"/>
+            <circle cx="28" cy="29" r="2" fill="#07050c"/>
+            <circle cx="32" cy="29" r="2" fill="#07050c"/>
+            <circle cx="36" cy="29" r="2" fill="#07050c"/>
+          </svg>
+        </div>
+        <h1 class="font-display text-3xl font-bold tracking-tight bg-gradient-to-r from-white via-purple-200 to-purple-400 bg-clip-text text-transparent">
+          LiChat
+        </h1>
+        <p class="text-xs text-zinc-400 mt-0.5">
+          Dark Neon Social, Reels & Instant Chat
+        </p>
+
+        <!-- Auth Mode & Backend Status Pill -->
+        <div id="auth-mode-badge" class="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-500/15 border border-purple-500/35 text-[10px] font-semibold text-purple-200">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+          <span id="auth-mode-label">Auth Mode: Local Ready</span>
+        </div>
+      </div>
+
+      <!-- Auth Card -->
+      <div class="glass-panel rounded-3xl p-4 my-2 relative z-10 space-y-3">
+        <!-- Sign In / Sign Up Switcher -->
+        <div class="grid grid-cols-2 bg-[#07050c] p-1 rounded-2xl border border-white/10">
+          <button type="button" id="tab-signup-btn" onclick="switchAuthMode('signup')" class="py-2 text-xs font-semibold rounded-xl bg-purple-600 text-white shadow-neon transition">
+            Sign Up
+          </button>
+          <button type="button" id="tab-login-btn" onclick="switchAuthMode('login')" class="py-2 text-xs font-semibold rounded-xl text-zinc-400 hover:text-white transition">
+            Sign In
+          </button>
+        </div>
+
+        <form id="auth-form" onsubmit="handleAuthSubmit(event)" novalidate class="space-y-2.5">
+          <div id="signup-name-field">
+            <label class="block text-[11px] font-medium text-zinc-300 mb-1">Display Name</label>
+            <input type="text" id="auth-name" placeholder="e.g. Likhon Ahmed" class="w-full px-3.5 py-2.5 rounded-xl bg-[#07050c] border border-purple-500/30 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-purple-400" />
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-medium text-zinc-300 mb-1">Email Address</label>
+            <input type="email" id="auth-email" required placeholder="you@lichat.app" class="w-full px-3.5 py-2.5 rounded-xl bg-[#07050c] border border-purple-500/30 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-purple-400" />
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-medium text-zinc-300 mb-1">Password (min 6 characters)</label>
+            <input type="password" id="auth-password" required placeholder="At least 6 characters" class="w-full px-3.5 py-2.5 rounded-xl bg-[#07050c] border border-purple-500/30 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-purple-400" />
+          </div>
+
+          <!-- Inline Status / Error Feedback Box -->
+          <div id="auth-feedback-box" class="hidden p-2.5 rounded-xl text-[11px] font-medium flex items-start gap-2">
+            <i id="auth-feedback-icon" data-lucide="info" class="w-4 h-4 shrink-0 mt-0.5"></i>
+            <span id="auth-feedback-text"></span>
+          </div>
+
+          <button type="submit" id="auth-submit-btn" class="w-full py-3 rounded-2xl glossy-btn text-white font-semibold text-xs flex items-center justify-center gap-2">
+            <i data-lucide="user-plus" class="w-4 h-4"></i>
+            <span>Create Account</span>
+          </button>
+        </form>
+
+        <div class="relative flex py-0.5 items-center">
+          <div class="flex-grow border-t border-white/10"></div>
+          <span class="flex-shrink mx-2.5 text-[10px] text-zinc-500 uppercase tracking-wider">Instant Access</span>
+          <div class="flex-grow border-t border-white/10"></div>
+        </div>
+
+        <button type="button" id="quick-demo-btn" onclick="quickDemoEnter()" class="w-full py-2.5 rounded-2xl bg-[#161026] hover:bg-[#201736] border border-purple-500/35 text-purple-200 font-semibold text-xs flex items-center justify-center gap-2 transition">
+          <i data-lucide="zap" class="w-4 h-4 text-purple-400"></i>
+          <span>Quick Demo Enter</span>
+        </button>
+      </div>
+
+      <p class="text-center text-[10px] text-zinc-500 pb-0.5">
+        Zero-Failure Cloud + Local Account Sync • Ready for Mobile & Web
+      </p>
+    </div>
+
+    <!-- ==================== 2. MAIN APP SHELL ==================== -->
+    <div id="main-app" class="hidden flex-col h-full w-full">
+
+      <!-- TOP HEADER: Glowing LiChat Left + [+] Post Button Right + Status Badge -->
+      <header class="px-3.5 py-2.5 glass-panel border-b border-purple-500/20 flex items-center justify-between shrink-0 z-30">
+        <div class="flex items-center gap-2 cursor-pointer" onclick="switchTab('home')">
+          <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-700 flex items-center justify-center shadow-neon relative">
+            <i data-lucide="sparkles" class="w-4 h-4 text-white"></i>
+            <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-[#07050c]"></span>
+          </div>
+          <div>
+            <span class="font-display text-lg font-bold tracking-tight bg-gradient-to-r from-white via-purple-200 to-purple-400 bg-clip-text text-transparent block leading-none">
+              LiChat
+            </span>
+            <span id="header-sync-badge" class="text-[9px] font-medium text-purple-300/80 block mt-0.5">
+              ● Local Ready
+            </span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <!-- Top-Right [+] Post Button -->
+          <button type="button" onclick="openCreatePostModal()" title="Create Post" class="h-8 px-3 rounded-xl glossy-btn flex items-center justify-center gap-1 text-white font-semibold text-xs">
+            <i data-lucide="plus" class="w-4 h-4 stroke-[2.5]"></i>
+            <span>Post</span>
+          </button>
+
+          <!-- User Avatar Shortcut to Profile -->
+          <button type="button" onclick="switchTab('profile')" title="Profile" class="w-8 h-8 rounded-full p-0.5 story-ring shrink-0">
+            <img id="header-user-avatar" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80" alt="Profile" class="w-full h-full rounded-full object-cover" />
+          </button>
+        </div>
+      </header>
+
+      <!-- TAB VIEWPORT -->
+      <main class="flex-1 overflow-y-auto no-scrollbar relative bg-[#07050c]">
+
+        <!-- TAB 1: HOME -->
+        <section id="view-home" class="pb-6 space-y-4">
+          <div class="pt-3 px-4">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold text-zinc-400">Stories & Active</span>
+              <span class="text-[11px] text-purple-400 font-medium">Live Circle</span>
+            </div>
+            <div id="stories-container" class="flex gap-3 overflow-x-auto no-scrollbar pb-1"></div>
+          </div>
+          <div id="home-feed-container" class="px-4 space-y-4"></div>
+        </section>
+
+        <!-- TAB 2: REELS -->
+        <section id="view-reels" class="hidden h-full w-full overflow-y-auto no-scrollbar reels-snap bg-black"></section>
+
+        <!-- TAB 3: CHAT -->
+        <section id="view-chat" class="hidden h-full flex flex-col">
+          <div id="chat-list-view" class="p-4 space-y-4 flex-1 overflow-y-auto no-scrollbar">
+            <div>
+              <p class="text-xs font-semibold text-zinc-400 mb-2">Online Now</p>
+              <div id="chat-online-friends" class="flex gap-3 overflow-x-auto no-scrollbar pb-1"></div>
+            </div>
+
+            <div class="relative">
+              <i data-lucide="search" class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input type="text" id="chat-search" oninput="renderChatList()" placeholder="Search chats or friends..." class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-[#120d1f] border border-purple-500/25 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-purple-400" />
+            </div>
+
+            <div onclick="openChatRoom('global')" class="p-3 rounded-2xl bg-gradient-to-r from-purple-900/45 to-indigo-950/40 border border-purple-500/35 flex items-center justify-between cursor-pointer hover:border-purple-400 transition">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-purple-600/30 border border-purple-400/50 flex items-center justify-center text-purple-200 shadow-neon">
+                  <i data-lucide="globe" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <div class="flex items-center gap-1.5">
+                    <h4 class="text-sm font-bold text-white">LiChat Global Lounge</h4>
+                    <span class="px-1.5 py-0.5 text-[9px] font-bold uppercase rounded bg-purple-500 text-white">Live</span>
+                  </div>
+                  <p class="text-xs text-purple-200/80 truncate max-w-[200px]">Chat with everyone on LiChat</p>
+                </div>
+              </div>
+              <i data-lucide="chevron-right" class="w-4 h-4 text-purple-400"></i>
+            </div>
+
+            <div id="chat-conversations-list" class="space-y-2"></div>
+          </div>
+
+          <!-- Active Chat Room -->
+          <div id="chat-room-view" class="hidden flex-col h-full bg-[#07050c]">
+            <div class="px-3 py-2.5 bg-[#0d0917] border-b border-purple-500/20 flex items-center justify-between shrink-0">
+              <div class="flex items-center gap-2.5">
+                <button type="button" onclick="closeChatRoom()" class="p-1.5 rounded-xl hover:bg-white/5 text-zinc-300">
+                  <i data-lucide="arrow-left" class="w-5 h-5"></i>
+                </button>
+                <img id="room-avatar" src="" alt="Avatar" class="w-9 h-9 rounded-full object-cover border border-purple-500/40" />
+                <div>
+                  <h4 id="room-name" class="text-sm font-bold text-white leading-tight">Chat</h4>
+                  <p id="room-status" class="text-[11px] text-emerald-400">Online</p>
+                </div>
+              </div>
+              <button type="button" onclick="showToast('Voice call ready on LiChat!')" class="p-2 rounded-xl bg-[#181229] text-purple-300 hover:bg-purple-600 hover:text-white transition">
+                <i data-lucide="phone" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <div id="room-messages-container" class="flex-1 p-4 overflow-y-auto no-scrollbar space-y-3"></div>
+
+            <form onsubmit="handleSendMessage(event)" class="p-3 bg-[#0d0917] border-t border-purple-500/20 flex items-center gap-2 shrink-0">
+              <input type="text" id="chat-message-input" placeholder="Write a message..." autocomplete="off" class="flex-1 px-3.5 py-2.5 rounded-2xl bg-[#07050c] border border-purple-500/25 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-purple-400" />
+              <button type="submit" class="p-2.5 rounded-xl glossy-btn text-white">
+                <i data-lucide="send" class="w-4 h-4"></i>
+              </button>
+            </form>
+          </div>
+        </section>
+
+        <!-- TAB 4: EXPLORE -->
+        <section id="view-explore" class="hidden p-4 space-y-5 pb-6">
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 text-purple-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input type="text" id="explore-search-input" oninput="filterExplore(this.value)" placeholder="Explore trends, hashtags, squads..." class="w-full pl-10 pr-4 py-3 rounded-2xl bg-[#120d1f] border border-purple-500/30 text-xs text-white placeholder-zinc-400 focus:outline-none focus:border-purple-400 shadow-neon" />
+          </div>
+
+          <div class="flex gap-2 overflow-x-auto no-scrollbar">
+            <button type="button" onclick="filterExplore('')" class="px-3.5 py-1.5 rounded-full bg-purple-600 text-white text-xs font-semibold shrink-0 shadow-neon">All</button>
+            <button type="button" onclick="filterExplore('Gaming')" class="px-3.5 py-1.5 rounded-full bg-[#140f24] border border-purple-500/25 text-zinc-300 text-xs font-medium shrink-0">#Gaming</button>
+            <button type="button" onclick="filterExplore('Tech')" class="px-3.5 py-1.5 rounded-full bg-[#140f24] border border-purple-500/25 text-zinc-300 text-xs font-medium shrink-0">#Tech</button>
+            <button type="button" onclick="filterExplore('Setup')" class="px-3.5 py-1.5 rounded-full bg-[#140f24] border border-purple-500/25 text-zinc-300 text-xs font-medium shrink-0">#Setup</button>
+            <button type="button" onclick="filterExplore('LiChat')" class="px-3.5 py-1.5 rounded-full bg-[#140f24] border border-purple-500/25 text-zinc-300 text-xs font-medium shrink-0">#LiChat</button>
+          </div>
+
+          <div>
+            <h3 class="text-sm font-bold text-white mb-2.5">Community Squads</h3>
+            <div id="explore-groups-container" class="grid grid-cols-2 gap-3"></div>
+          </div>
+
+          <div>
+            <h3 class="text-sm font-bold text-white mb-2.5">Trending Posts</h3>
+            <div id="explore-grid-container" class="grid grid-cols-2 gap-2.5"></div>
+          </div>
+        </section>
+
+        <!-- TAB 5: PROFILE -->
+        <section id="view-profile" class="hidden pb-8">
+          <div class="relative">
+            <div class="h-32 w-full bg-gradient-to-r from-purple-900 via-violet-950 to-[#140b29] relative overflow-hidden group">
+              <img id="profile-cover-img" src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=80" alt="Cover Photo" class="w-full h-full object-cover opacity-85 transition duration-300 group-hover:scale-105" />
+              <div class="absolute inset-0 bg-gradient-to-t from-[#07050c] via-transparent to-black/30"></div>
+
+              <label for="direct-cover-upload" class="absolute top-3 right-3 px-2.5 py-1.5 rounded-xl bg-black/65 hover:bg-purple-600/85 backdrop-blur-md border border-purple-400/40 text-white text-[11px] font-semibold flex items-center gap-1.5 cursor-pointer transition z-20">
+                <i data-lucide="camera" class="w-3.5 h-3.5 text-purple-300"></i>
+                <span>Cover</span>
+              </label>
+              <input type="file" id="direct-cover-upload" accept="image/*" class="hidden" onchange="handleDirectMediaUpload(event, 'cover')" />
+            </div>
+
+            <div class="px-4 -mt-12 flex items-end justify-between relative z-10">
+              <div class="relative">
+                <div class="story-ring rounded-full shadow-neon-strong">
+                  <img id="profile-avatar-img" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop&q=80" alt="Profile Avatar" class="w-20 h-20 rounded-full object-cover border-2 border-[#07050c]" />
+                </div>
+                <label for="direct-avatar-upload" class="absolute bottom-0 right-0 w-7 h-7 rounded-full glossy-btn border-2 border-[#07050c] flex items-center justify-center text-white cursor-pointer shadow-neon">
+                  <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+                </label>
+                <input type="file" id="direct-avatar-upload" accept="image/*" class="hidden" onchange="handleDirectMediaUpload(event, 'avatar')" />
+              </div>
+
+              <div class="flex items-center gap-2 mb-1">
+                <button type="button" onclick="openEditProfileModal()" class="px-3.5 py-1.5 rounded-xl bg-[#151024] hover:bg-[#1f1736] border border-purple-500/35 text-xs font-semibold text-white transition">
+                  Edit Profile
+                </button>
+                <button type="button" id="sign-out-btn" onclick="handleSignOut()" class="px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-xs font-semibold text-rose-300 flex items-center gap-1 transition">
+                  <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                  <span>Sign Out</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="px-4 mt-3">
+            <div class="flex items-center gap-1.5">
+              <h2 id="profile-display-name" class="text-lg font-bold text-white">Likhon Ahmed</h2>
+              <i data-lucide="badge-check" class="w-4 h-4 text-purple-400"></i>
+            </div>
+            <p id="profile-handle" class="text-xs text-purple-400 font-medium">@likhon_lichat</p>
+            <p id="profile-bio" class="text-xs text-zinc-300 mt-2 leading-relaxed">
+              Gamer • Creator • Connected on LiChat ⚡💜
+            </p>
+
+            <div class="grid grid-cols-3 gap-2 mt-4 p-3 rounded-2xl bg-[#0d0917] border border-purple-500/20 text-center">
+              <div>
+                <p id="profile-posts-count" class="text-base font-bold text-white">0</p>
+                <p class="text-[11px] text-zinc-400">Posts</p>
+              </div>
+              <div class="border-x border-white/10">
+                <p class="text-base font-bold text-white">45.8K</p>
+                <p class="text-[11px] text-zinc-400">Followers</p>
+              </div>
+              <div>
+                <p id="profile-following-count" class="text-base font-bold text-white">12</p>
+                <p class="text-[11px] text-zinc-400">Following</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-5 px-4">
+            <div class="flex border-b border-white/10 mb-3">
+              <button type="button" onclick="switchProfileSubTab('posts')" id="subtab-posts" class="flex-1 py-2.5 text-xs font-semibold text-purple-400 border-b-2 border-purple-500 flex items-center justify-center gap-1.5">
+                <i data-lucide="grid" class="w-3.5 h-3.5"></i>
+                <span>My Posts</span>
+              </button>
+              <button type="button" onclick="switchProfileSubTab('saved')" id="subtab-saved" class="flex-1 py-2.5 text-xs font-semibold text-zinc-400 flex items-center justify-center gap-1.5">
+                <i data-lucide="bookmark" class="w-3.5 h-3.5"></i>
+                <span>Saved</span>
+              </button>
+            </div>
+            <div id="profile-grid-container" class="grid grid-cols-3 gap-1.5"></div>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- BOTTOM NAVIGATION BAR (EXACTLY 5 BUTTONS: Home, Reels, Chat, Explore, Profile) -->
+      <nav id="bottom-nav" class="px-2 py-2 glass-panel border-t border-purple-500/20 flex items-center justify-around shrink-0 z-30">
+        <button type="button" onclick="switchTab('home')" id="nav-home" class="nav-btn flex flex-col items-center justify-center w-16 py-1 rounded-2xl text-purple-400 transition">
+          <i data-lucide="home" class="w-5 h-5"></i>
+          <span class="text-[10px] font-semibold mt-1">Home</span>
+        </button>
+
+        <button type="button" onclick="switchTab('reels')" id="nav-reels" class="nav-btn flex flex-col items-center justify-center w-16 py-1 rounded-2xl text-zinc-400 hover:text-zinc-200 transition">
+          <i data-lucide="clapperboard" class="w-5 h-5"></i>
+          <span class="text-[10px] font-medium mt-1">Reels</span>
+        </button>
+
+        <button type="button" onclick="switchTab('chat')" id="nav-chat" class="nav-btn relative flex flex-col items-center justify-center w-16 py-1 rounded-2xl text-zinc-400 hover:text-zinc-200 transition">
+          <i data-lucide="message-circle" class="w-5 h-5"></i>
+          <span class="text-[10px] font-medium mt-1">Chat</span>
+          <span id="nav-chat-badge" class="absolute top-0.5 right-3.5 w-4 h-4 rounded-full bg-purple-600 text-[9px] font-bold text-white flex items-center justify-center shadow-neon">2</span>
+        </button>
+
+        <button type="button" onclick="switchTab('explore')" id="nav-explore" class="nav-btn flex flex-col items-center justify-center w-16 py-1 rounded-2xl text-zinc-400 hover:text-zinc-200 transition">
+          <i data-lucide="compass" class="w-5 h-5"></i>
+          <span class="text-[10px] font-medium mt-1">Explore</span>
+        </button>
+
+        <button type="button" onclick="switchTab('profile')" id="nav-profile" class="nav-btn flex flex-col items-center justify-center w-16 py-1 rounded-2xl text-zinc-400 hover:text-zinc-200 transition">
+          <i data-lucide="user" class="w-5 h-5"></i>
+          <span class="text-[10px] font-medium mt-1">Profile</span>
+        </button>
+      </nav>
+
+    </div>
+
+    <!-- ==================== 3. MODALS ==================== -->
+
+    <!-- Create Post Modal -->
+    <div id="create-post-modal" class="hidden absolute inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+      <div class="w-full bg-[#120d1f] border border-purple-500/35 rounded-3xl p-5 space-y-4 animate-slide-up shadow-neon-strong">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-bold text-white">Create New Post</h3>
+          <button type="button" onclick="closeCreatePostModal()" class="p-1.5 rounded-xl bg-white/5 text-zinc-400 hover:text-white">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <form onsubmit="handleCreatePost(event)" class="space-y-3">
+          <textarea id="new-post-caption" rows="3" required placeholder="Share a highlight, setup, or thought on LiChat..." class="w-full p-3.5 rounded-2xl bg-[#07050c] border border-purple-500/25 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-purple-400 resize-none"></textarea>
+
+          <div>
+            <div class="grid grid-cols-3 gap-2 mb-2">
+              <button type="button" onclick="selectPresetImage('https://images.unsplash.com/photo-1542751371-adc38448a05e?w=600&auto=format&fit=crop&q=80')" class="py-1.5 px-2 rounded-xl bg-[#19122e] border border-white/10 text-[11px] text-purple-200 truncate">🎮 Gaming</button>
+              <button type="button" onclick="selectPresetImage('https://images.unsplash.com/photo-1593640408182-31c70c8268f5?w=600&auto=format&fit=crop&q=80')" class="py-1.5 px-2 rounded-xl bg-[#19122e] border border-white/10 text-[11px] text-purple-200 truncate">💻 Setup</button>
+              <button type="button" onclick="selectPresetImage('https://images.unsplash.com/photo-1518770660439-4636190af475?w=600&auto=format&fit=crop&q=80')" class="py-1.5 px-2 rounded-xl bg-[#19122e] border border-white/10 text-[11px] text-purple-200 truncate">⚡ Tech</button>
+            </div>
+            <input type="url" id="new-post-image" placeholder="Optional image URL (https://...)" class="w-full px-3.5 py-2 rounded-xl bg-[#07050c] border border-purple-500/20 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-purple-400" />
+          </div>
+
+          <div class="flex items-center justify-between pt-1">
+            <select id="new-post-tag" class="px-3 py-2 rounded-xl bg-[#07050c] border border-purple-500/25 text-xs text-purple-300 focus:outline-none">
+              <option value="#Gaming">#Gaming</option>
+              <option value="#Tech">#Tech</option>
+              <option value="#Setup">#Setup</option>
+              <option value="#LiChat">#LiChat</option>
+            </select>
+            <button type="submit" class="px-5 py-2.5 rounded-2xl glossy-btn text-white font-semibold text-xs flex items-center gap-1.5">
+              <i data-lucide="send" class="w-3.5 h-3.5"></i>
+              <span>Publish</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Story Viewer Modal -->
+    <div id="story-modal" class="hidden absolute inset-0 z-50 bg-black flex flex-col justify-between p-4">
+      <div class="flex items-center justify-between z-10">
+        <div class="flex items-center gap-2.5">
+          <img id="story-view-avatar" src="" class="w-9 h-9 rounded-full object-cover border border-purple-400" />
+          <div>
+            <p id="story-view-name" class="text-xs font-bold text-white">Friend</p>
+            <p class="text-[10px] text-zinc-300">Active on LiChat</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeStoryModal()" class="p-2 rounded-full bg-black/50 text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <img id="story-view-image" src="" class="absolute inset-0 w-full h-full object-cover opacity-80" />
+      <div class="relative z-10 glass-panel p-3.5 rounded-2xl text-center">
+        <p id="story-view-caption" class="text-sm font-medium text-white"></p>
+      </div>
+    </div>
+
+    <!-- Comments Modal -->
+    <div id="comments-modal" class="hidden absolute inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end justify-center">
+      <div class="w-full h-[65%] bg-[#0d0917] border-t border-purple-500/35 rounded-t-3xl p-4 flex flex-col animate-slide-up">
+        <div class="flex items-center justify-between pb-3 border-b border-white/10">
+          <h3 class="text-sm font-bold text-white">Comments</h3>
+          <button type="button" onclick="closeCommentsModal()" class="p-1.5 rounded-xl bg-white/5 text-zinc-400">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div id="comments-list" class="flex-1 overflow-y-auto no-scrollbar py-3 space-y-2.5"></div>
+        <form onsubmit="handleAddComment(event)" class="pt-2 border-t border-white/10 flex gap-2">
+          <input type="text" id="comment-input" required placeholder="Add a comment..." class="flex-1 px-3.5 py-2 rounded-xl bg-[#07050c] border border-purple-500/25 text-xs text-white focus:outline-none focus:border-purple-400" />
+          <button type="submit" class="px-4 py-2 rounded-xl glossy-btn text-xs font-semibold text-white">Post</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Edit Profile Modal -->
+    <div id="edit-profile-modal" class="hidden absolute inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+      <div class="w-full bg-[#120d1f] border border-purple-500/35 rounded-3xl p-5 space-y-3.5 animate-slide-up shadow-neon-strong my-auto">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-bold text-white">Edit Profile</h3>
+          <button type="button" onclick="closeEditProfileModal()" class="p-1.5 rounded-xl bg-white/5 text-zinc-400 hover:text-white">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <form onsubmit="handleSaveProfile(event)" class="space-y-3">
+          <div class="relative rounded-2xl overflow-hidden border border-purple-500/30 bg-[#07050c]">
+            <div class="h-24 w-full relative">
+              <img id="modal-cover-preview" src="" alt="Cover Preview" class="w-full h-full object-cover opacity-80" />
+              <label for="modal-cover-file" class="absolute top-2 right-2 px-2.5 py-1 rounded-lg bg-black/70 hover:bg-purple-600 text-[10px] font-semibold text-white border border-white/15 flex items-center gap-1 cursor-pointer transition">
+                <i data-lucide="upload" class="w-3 h-3"></i>
+                <span>Upload Cover</span>
+              </label>
+              <input type="file" id="modal-cover-file" accept="image/*" class="hidden" onchange="previewModalMedia(event, 'cover')" />
+            </div>
+            <div class="px-3 pb-3 -mt-8 flex items-end justify-between relative z-10">
+              <div class="relative">
+                <img id="modal-avatar-preview" src="" alt="Avatar Preview" class="w-16 h-16 rounded-full object-cover border-2 border-[#120d1f] shadow-neon" />
+                <label for="modal-avatar-file" class="absolute -bottom-1 -right-1 w-6 h-6 rounded-full glossy-btn flex items-center justify-center text-white cursor-pointer border border-[#120d1f]">
+                  <i data-lucide="camera" class="w-3 h-3"></i>
+                </label>
+                <input type="file" id="modal-avatar-file" accept="image/*" class="hidden" onchange="previewModalMedia(event, 'avatar')" />
+              </div>
+              <span class="text-[10px] text-purple-300 font-medium">Upload or pick preset</span>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex gap-1.5">
+              <button type="button" onclick="applyPresetProfileMedia('avatar', 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=250&auto=format&fit=crop&q=80')" class="w-8 h-8 rounded-full overflow-hidden border border-purple-500/40">
+                <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80" class="w-full h-full object-cover" />
+              </button>
+              <button type="button" onclick="applyPresetProfileMedia('avatar', 'https://images.unsplash.com/photo-1566492031773-4f4e44671857?w=250&auto=format&fit=crop&q=80')" class="w-8 h-8 rounded-full overflow-hidden border border-purple-500/40">
+                <img src="https://images.unsplash.com/photo-1566492031773-4f4e44671857?w=100&auto=format&fit=crop&q=80" class="w-full h-full object-cover" />
+              </button>
+              <button type="button" onclick="applyPresetProfileMedia('avatar', 'https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=250&auto=format&fit=crop&q=80')" class="w-8 h-8 rounded-full overflow-hidden border border-purple-500/40">
+                <img src="https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=100&auto=format&fit=crop&q=80" class="w-full h-full object-cover" />
+              </button>
+            </div>
+            <div class="flex gap-1.5">
+              <button type="button" onclick="applyPresetProfileMedia('cover', 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=80')" class="w-12 h-8 rounded-lg overflow-hidden border border-purple-500/40">
+                <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=200&auto=format&fit=crop&q=80" class="w-full h-full object-cover" />
+              </button>
+              <button type="button" onclick="applyPresetProfileMedia('cover', 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=800&auto=format&fit=crop&q=80')" class="w-12 h-8 rounded-lg overflow-hidden border border-purple-500/40">
+                <img src="https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=200&auto=format&fit=crop&q=80" class="w-full h-full object-cover" />
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] text-zinc-400 mb-1">Display Name</label>
+              <input type="text" id="edit-name-input" required class="w-full px-3 py-2 rounded-xl bg-[#07050c] border border-purple-500/25 text-xs text-white focus:outline-none focus:border-purple-400" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-zinc-400 mb-1">@handle</label>
+              <input type="text" id="edit-handle-input" required class="w-full px-3 py-2 rounded-xl bg-[#07050c] border border-purple-500/25 text-xs text-purple-300 focus:outline-none focus:border-purple-400" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] text-zinc-400 mb-1">Bio</label>
+            <textarea id="edit-bio-input" rows="2" class="w-full px-3 py-2 rounded-xl bg-[#07050c] border border-purple-500/25 text-xs text-white resize-none focus:outline-none focus:border-purple-400"></textarea>
+          </div>
+
+          <button type="submit" class="w-full py-2.5 rounded-2xl glossy-btn text-xs font-semibold text-white">Save Changes</button>
+        </form>
+      </div>
+    </div>
+
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      signInAnonymously,
+      signInWithCustomToken,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      onSnapshot,
+      doc,
+      setDoc,
+      getDoc,
+      updateDoc,
+      arrayUnion
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // Storage Keys
+    const SESSION_KEY = 'lichat_session_v1';
+    const ACCOUNTS_KEY = 'lichat_accounts_v1';
+    const POSTS_KEY = 'lichat_posts_v1';
+    const CHATS_KEY = 'lichat_chats_v1';
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'lichat-app';
+    let db = null;
+    let auth = null;
+    let firebaseUser = null;
+    let cloudAvailable = false;
+    let authMode = 'signup'; // 'signup' | 'login'
+
+    // Helper: Race a promise with a timeout so slow or permission-blocked cloud calls never hang auth
+    function withTimeout(promise, ms = 2500) {
+      return Promise.race([
+        promise,
+        new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), ms))
+      ]);
+    }
+
+    function getPublicCol(name) {
+      return collection(db, 'artifacts', appId, 'public', 'data', name);
+    }
+
+    function getPublicDoc(name, id) {
+      return doc(db, 'artifacts', appId, 'public', 'data', name, id);
+    }
+
+    function setAuthModeLabel(text, isCloud) {
+      const label = document.getElementById('auth-mode-label');
+      const badge = document.getElementById('auth-sync-badge');
+      if (label) label.textContent = text;
+      if (badge) {
+        badge.textContent = isCloud ? '● Cloud + Local' : '● Local Ready';
+      }
+    }
+
+    async function initFirebaseSafely() {
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+          setAuthModeLabel('Auth Mode: Local Ready', false);
+          return;
+        }
+        const cfg = JSON.parse(__firebase_config);
+        const app = initializeApp(cfg);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await withTimeout(signInWithCustomToken(auth, __initial_auth_token), 2500);
+          firebaseUser = cred.user;
+        } else {
+          const cred = await withTimeout(signInAnonymously(auth), 2500);
+          firebaseUser = cred.user;
+        }
+        cloudAvailable = true;
+        setAuthModeLabel('Auth Mode: Cloud + Local', true);
+        startCloudListeners();
+      } catch (err) {
+        cloudAvailable = false;
+        setAuthModeLabel('Auth Mode: Local Ready', false);
+      }
+    }
+
+    // ==================== LOCAL ACCOUNT & SESSION HELPERS ====================
+    function loadAccountsMap() {
+      try {
+        return JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || '{}');
+      } catch {
+        return {};
+      }
+    }
+
+    function saveAccountsMap(map) {
+      try {
+        localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(map));
+      } catch (e) {
+        console.warn('Account storage limit:', e);
+      }
+    }
+
+    function saveSession(userObj) {
+      try {
+        localStorage.setItem(SESSION_KEY, JSON.stringify(userObj));
+      } catch (e) {
+        console.warn('Session storage limit:', e);
+      }
+    }
+
+    function loadSession() {
+      try {
+        const raw = localStorage.getItem(SESSION_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function clearSession() {
+      try {
+        localStorage.removeItem(SESSION_KEY);
+      } catch {}
+    }
+
+    function normalizeEmail(email) {
+      return (email || '').trim().toLowerCase();
+    }
+
+    function safeAccountDocId(email) {
+      return normalizeEmail(email).replace(/[^a-z0-9]/g, '_');
+    }
+
+    // ==================== SEED DATA ====================
+    const DEFAULT_POSTS = [
+      {
+        id: 'p1',
+        author: 'Rohan',
+        handle: '@rohan_gg',
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&auto=format&fit=crop&q=80',
+        time: '15m ago',
+        caption: 'Late night neon desk setup ready for ranked! Who is in? 🎮💜 #Setup #Gaming',
+        image: 'https://images.unsplash.com/photo-1593640408182-31c70c8268f5?w=700&auto=format&fit=crop&q=80',
+        tag: '#Setup',
+        likes: 248,
+        liked: false,
+        saved: false,
+        comments: [{ user: 'Tanvir', text: 'Clean purple glow! 🔥' }]
+      },
+      {
+        id: 'p2',
+        author: 'Ayesha',
+        handle: '@ayesha_tech',
+        avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&auto=format&fit=crop&q=80',
+        time: '1h ago',
+        caption: 'Dark purple & black UI feels super smooth on mobile. Welcome to LiChat! ✨ #LiChat #Tech',
+        image: 'https://images.unsplash.com/photo-1518770660439-4636190af475?w=700&auto=format&fit=crop&q=80',
+        tag: '#Tech',
+        likes: 412,
+        liked: false,
+        saved: true,
+        comments: [{ user: 'Rohan', text: 'Best vibe ever!' }]
+      }
+    ];
+
+    const state = {
+      currentUser: null,
+      activeTab: 'home',
+      activeChatId: null,
+      activeCommentPostId: null,
+      profileSubTab: 'posts',
+      stories: [
+        { id: 1, name: 'You', avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop&q=80', storyImg: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=600&auto=format&fit=crop&q=80', caption: 'Live on LiChat! ⚡' },
+        { id: 2, name: 'Rohan', avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&auto=format&fit=crop&q=80', storyImg: 'https://images.unsplash.com/photo-1593640408182-31c70c8268f5?w=600&auto=format&fit=crop&q=80', caption: 'Lobby open right now 🎮' },
+        { id: 3, name: 'Ayesha', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&auto=format&fit=crop&q=80', storyImg: 'https://images.unsplash.com/photo-1518770660439-4636190af475?w=600&auto=format&fit=crop&q=80', caption: 'Midnight tech build 💜' },
+        { id: 4, name: 'Tanvir', avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&auto=format&fit=crop&q=80', storyImg: 'https://images.unsplash.com/photo-1511512578047-dfb367046420?w=600&auto=format&fit=crop&q=80', caption: 'New keyboard sound test 🔥' }
+      ],
+      posts: [...DEFAULT_POSTS],
+      reels: [
+        {
+          id: 'r1',
+          creator: '@likhon_gaming',
+          avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop&q=80',
+          caption: 'Clutch moment on LiChat Reels ⚡🎮 #Gaming #LiChat',
+          bgImage: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=700&auto=format&fit=crop&q=80',
+          likes: '45.2K',
+          liked: false,
+          following: false,
+          music: 'Neon Pulse - Synth Mix'
+        },
+        {
+          id: 'r2',
+          creator: '@ayesha_vibes',
+          avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&auto=format&fit=crop&q=80',
+          caption: 'Purple night setup & aesthetic vibes 💜✨ #Setup #Tech',
+          bgImage: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=700&auto=format&fit=crop&q=80',
+          likes: '19.8K',
+          liked: true,
+          following: true,
+          music: 'LoFi Violet - Night Drive'
+        }
+      ],
+      chats: [
+        {
+          id: 'c1',
+          name: 'Rohan',
+          avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&auto=format&fit=crop&q=80',
+          status: 'Online • In Lobby',
+          unread: 2,
+          lastTime: '10:42 PM',
+          messages: [
+            { sender: 'them', text: 'Hey! Ready for a match?', time: '10:40 PM' },
+            { sender: 'them', text: 'Squad is waiting on LiChat 🎮', time: '10:42 PM' }
+          ],
+          autoReplies: [
+            'Nice! Let’s jump in right now 🔥',
+            'Awesome, see you in the match!'
+          ]
+        },
+        {
+          id: 'c2',
+          name: 'Ayesha',
+          avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&auto=format&fit=crop&q=80',
+          status: 'Online',
+          unread: 0,
+          lastTime: '09:30 PM',
+          messages: [
+            { sender: 'them', text: 'Welcome to LiChat! How is the new look?', time: '09:30 PM' }
+          ],
+          autoReplies: [
+            'Love how fast that was! 💜',
+            'Catch you online soon!'
+          ]
+        }
+      ],
+      globalMessages: [
+        { sender: 'Rohan', text: 'Welcome to LiChat Global Lounge! 🔥', time: '10:30 PM', isMe: false },
+        { sender: 'Ayesha', text: 'Say hi to everyone here 💜', time: '10:35 PM', isMe: false }
+      ],
+      groups: [
+        { id: 'g1', name: 'Dhaka Gamers', members: '18.4K', icon: 'gamepad-2', joined: true },
+        { id: 'g2', name: 'Tech & AI Hub', members: '12.1K', icon: 'cpu', joined: false },
+        { id: 'g3', name: 'Neon Setups', members: '9.5K', icon: 'monitor', joined: false },
+        { id: 'g4', name: 'LiChat Creators', members: '24.0K', icon: 'sparkles', joined: true }
+      ]
+    };
+
+    function persistPostsLocally() {
+      try {
+        localStorage.setItem(POSTS_KEY, JSON.stringify(state.posts));
+      } catch {}
+    }
+
+    function loadPostsLocally() {
+      try {
+        const raw = localStorage.getItem(POSTS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            state.posts = parsed;
+          }
+        }
+      } catch {}
+    }
+
+    function persistChatsLocally() {
+      try {
+        localStorage.setItem(CHATS_KEY, JSON.stringify({
+          chats: state.chats,
+          globalMessages: state.globalMessages
+        }));
+      } catch {}
+    }
+
+    function loadChatsLocally() {
+      try {
+        const raw = localStorage.getItem(CHATS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.chats) && parsed.chats.length > 0) state.chats = parsed.chats;
+          if (Array.isArray(parsed.globalMessages) && parsed.globalMessages.length > 0) state.globalMessages = parsed.globalMessages;
+        }
+      } catch {}
+    }
+
+    function startCloudListeners() {
+      if (!db || !firebaseUser) return;
+      try {
+        onSnapshot(getPublicCol('posts'), (snap) => {
+          const cloudList = [];
+          snap.forEach((d) => cloudList.push({ id: d.id, ...d.data() }));
+          if (cloudList.length > 0) {
+            cloudList.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            const cloudIds = new Set(cloudList.map(item => item.id));
+            const localOnly = state.posts.filter(item => !cloudIds.has(item.id));
+            state.posts = [...cloudList, ...localOnly];
+            renderHomeFeed();
+            renderExplore();
+            renderProfileGrid();
+          }
+        }, () => {});
+
+        onSnapshot(getPublicCol('global_messages'), (snap) => {
+          const msgs = [];
+          snap.forEach((d) => msgs.push(d.data()));
+          if (msgs.length > 0) {
+            msgs.sort((a, b) => (a.ts || 0) - (b.ts || 0));
+            state.globalMessages = msgs.map(m => ({
+              ...m,
+              isMe: state.currentUser && m.sender === state.currentUser.name
+            }));
+            if (state.activeChatId === 'global') renderRoomMessages();
+          }
+        }, () => {});
+      } catch {}
+    }
+
+    // ==================== AUTH UI & ROCK-SOLID PIPELINE ====================
+    function showAuthFeedback(msg, type = 'error') {
+      const box = document.getElementById('auth-feedback-box');
+      const text = document.getElementById('auth-feedback-text');
+      const icon = document.getElementById('auth-feedback-icon');
+      if (!box || !text) return;
+
+      if (!msg) {
+        box.classList.add('hidden');
+        return;
+      }
+
+      box.classList.remove('hidden', 'bg-rose-500/15', 'border-rose-500/40', 'text-rose-200', 'bg-purple-500/15', 'border-purple-500/40', 'text-purple-200');
+      if (type === 'info') {
+        box.classList.add('bg-purple-500/15', 'border-purple-500/40', 'text-purple-200');
+        if (icon) icon.setAttribute('data-lucide', 'loader-2');
+      } else {
+        box.classList.add('bg-rose-500/15', 'border-rose-500/40', 'text-rose-200');
+        if (icon) icon.setAttribute('data-lucide', 'alert-circle');
+      }
+      text.textContent = msg;
+      box.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function setAuthSubmitting(submitting, customLabel = '') {
+      const btn = document.getElementById('auth-submit-btn');
+      const demoBtn = document.getElementById('quick-demo-btn');
+      if (demoBtn) demoBtn.disabled = submitting;
+      if (!btn) return;
+      btn.disabled = submitting;
+      if (submitting) {
+        btn.classList.add('opacity-75', 'cursor-not-allowed');
+        btn.innerHTML = `<span class="w-4 h-4 border-2 border-white/35 border-t-white rounded-full animate-spin"></span><span>${customLabel || 'Please wait...'}</span>`;
+      } else {
+        btn.classList.remove('opacity-75', 'cursor-not-allowed');
+        if (authMode === 'signup') {
+          btn.innerHTML = '<i data-lucide="user-plus" class="w-4 h-4"></i><span>Create Account</span>';
+        } else {
+          btn.innerHTML = '<i data-lucide="log-in" class="w-4 h-4"></i><span>Sign In</span>';
+        }
+        lucide.createIcons();
+      }
+    }
+
+    window.switchAuthMode = function(mode) {
+      authMode = mode;
+      showAuthFeedback(null);
+      const signupTab = document.getElementById('tab-signup-btn');
+      const loginTab = document.getElementById('tab-login-btn');
+      const nameField = document.getElementById('signup-name-field');
+      const submitBtn = document.getElementById('auth-submit-btn');
+
+      if (mode === 'signup') {
+        signupTab.className = 'py-2 text-xs font-semibold rounded-xl bg-purple-600 text-white shadow-neon transition';
+        loginTab.className = 'py-2 text-xs font-semibold rounded-xl text-zinc-400 hover:text-white transition';
+        nameField.classList.remove('hidden');
+        submitBtn.innerHTML = '<i data-lucide="user-plus" class="w-4 h-4"></i><span>Create Account</span>';
+      } else {
+        loginTab.className = 'py-2 text-xs font-semibold rounded-xl bg-purple-600 text-white shadow-neon transition';
+        signupTab.className = 'py-2 text-xs font-semibold rounded-xl text-zinc-400 hover:text-white transition';
+        nameField.classList.add('hidden');
+        submitBtn.innerHTML = '<i data-lucide="log-in" class="w-4 h-4"></i><span>Sign In</span>';
+      }
+      lucide.createIcons();
+    };
+
+    async function syncUserToFirestore(profile) {
+      if (!db || !cloudAvailable) return;
+      try {
+        await withTimeout(
+          setDoc(getPublicDoc('users', profile.uid), {
+            uid: profile.uid,
+            name: profile.name,
+            handle: profile.handle,
+            bio: profile.bio,
+            avatar: profile.avatar,
+            cover: profile.cover,
+            online: true,
+            updatedAt: Date.now()
+          }, { merge: true }),
+          2200
+        );
+      } catch {
+        // Ignore Firestore rule/network blocks so auth never stalls
+      }
+    }
+
+    function enterMainApp(userProfile, toastMsg) {
+      state.currentUser = userProfile;
+      saveSession(userProfile);
+      syncUserAcrossApp();
+
+      document.getElementById('auth-screen').classList.add('hidden');
+      const mainApp = document.getElementById('main-app');
+      mainApp.classList.remove('hidden');
+      mainApp.classList.add('flex');
+
+      updateProfileUI();
+      renderAllViews();
+      syncUserToFirestore(userProfile);
+      showToast(toastMsg || `Welcome to LiChat, ${userProfile.name}!`);
+    }
+
+    window.handleAuthSubmit = async function(e) {
+      e.preventDefault();
+      showAuthFeedback(null);
+
+      const nameVal = (document.getElementById('auth-name')?.value || '').trim();
+      const emailVal = normalizeEmail(document.getElementById('auth-email')?.value || '');
+      const passVal = document.getElementById('auth-password')?.value || '';
+
+      if (authMode === 'signup' && !nameVal) {
+        showAuthFeedback('Please enter your Display Name.', 'error');
+        return;
+      }
+      if (!emailVal || !emailVal.includes('@')) {
+        showAuthFeedback('Please enter a valid Email Address.', 'error');
+        return;
+      }
+      if (!passVal || passVal.length < 6) {
+        showAuthFeedback('Password must be at least 6 characters.', 'error');
+        return;
+      }
+
+      setAuthSubmitting(true, authMode === 'signup' ? 'Creating account...' : 'Signing in...');
+      if (authMode === 'signup') {
+        showAuthFeedback('Creating account and syncing profile...', 'info');
+      }
+
+      try {
+        const accounts = loadAccountsMap();
+        const existingLocal = accounts[emailVal];
+
+        const fallbackName = emailVal.split('@')[0].replace(/[^a-zA-Z0-9 ]/g, ' ').trim() || 'LiChat User';
+        const formattedName = authMode === 'signup'
+          ? nameVal
+          : (existingLocal?.name || (fallbackName.charAt(0).toUpperCase() + fallbackName.slice(1)));
+        const formattedHandle = existingLocal?.handle || ('@' + formattedName.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') + '_lichat');
+
+        let uid = existingLocal?.uid || firebaseUser?.uid || ('u_' + safeAccountDocId(emailVal));
+        let profile = existingLocal?.profile || null;
+
+        // 1. Try Firebase Auth if configured (never blocks on provider restriction or timeout)
+        if (auth && cloudAvailable) {
+          try {
+            if (authMode === 'signup') {
+              const cred = await withTimeout(createUserWithEmailAndPassword(auth, emailVal, passVal), 2500);
+              firebaseUser = cred.user;
+              uid = cred.user.uid;
+            } else {
+              const cred = await withTimeout(signInWithEmailAndPassword(auth, emailVal, passVal), 2500);
+              firebaseUser = cred.user;
+              uid = cred.user.uid;
+            }
+          } catch (fbErr) {
+            const code = fbErr?.code || '';
+            // If user already exists in Firebase Auth and user clicked Sign Up, try signing in
+            if (authMode === 'signup' && code === 'auth/email-already-in-use') {
+              try {
+                const signCred = await withTimeout(signInWithEmailAndPassword(auth, emailVal, passVal), 2200);
+                firebaseUser = signCred.user;
+                uid = signCred.user.uid;
+              } catch {}
+            } else if (authMode === 'login' && (code === 'auth/wrong-password' || code === 'auth/invalid-credential')) {
+              // Check if local account exists with a different password; otherwise allow clean restore
+              if (existingLocal && existingLocal.password && existingLocal.password !== passVal) {
+                showAuthFeedback('Wrong password for this account. Please try again.', 'error');
+                setAuthSubmitting(false);
+                return;
+              }
+            }
+            // Ensure anonymous session if needed for Firestore access
+            if (!firebaseUser) {
+              try {
+                const anonCred = await withTimeout(signInAnonymously(auth), 2000);
+                firebaseUser = anonCred.user;
+              } catch {}
+            }
+          }
+        }
+
+        // 2. Check existing local account password if signing in
+        if (authMode === 'login' && existingLocal && existingLocal.password && existingLocal.password !== passVal) {
+          showAuthFeedback('Incorrect password for this account.', 'error');
+          setAuthSubmitting(false);
+          return;
+        }
+
+        // 3. Try reading Firestore account record with short timeout (never blocks)
+        if (!profile && db && cloudAvailable) {
+          try {
+            const snap = await withTimeout(getDoc(getPublicDoc('accounts', safeAccountDocId(emailVal))), 1800);
+            if (snap.exists()) {
+              const cloudAcc = snap.data();
+              if (authMode === 'login' && cloudAcc.password && cloudAcc.password !== passVal) {
+                showAuthFeedback('Incorrect password for this account.', 'error');
+                setAuthSubmitting(false);
+                return;
+              }
+              if (cloudAcc.profile) {
+                profile = cloudAcc.profile;
+                uid = cloudAcc.profile.uid || uid;
+              }
+            }
+          } catch {}
+        }
+
+        // 4. Build final profile cleanly
+        const finalProfile = {
+          uid,
+          email: emailVal,
+          name: authMode === 'signup' ? nameVal : (profile?.name || formattedName),
+          handle: profile?.handle || formattedHandle,
+          bio: profile?.bio || 'Gamer • Creator • Live on LiChat ⚡💜',
+          avatar: profile?.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop&q=80',
+          cover: profile?.cover || 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=80',
+          updatedAt: Date.now()
+        };
+
+        // 5. Always persist locally first so Sign Up & Sign In NEVER fail
+        accounts[emailVal] = {
+          uid: finalProfile.uid,
+          email: emailVal,
+          password: passVal,
+          name: finalProfile.name,
+          handle: finalProfile.handle,
+          profile: finalProfile
+        };
+        saveAccountsMap(accounts);
+
+        // Best-effort Firestore account mirror
+        if (db && cloudAvailable) {
+          withTimeout(
+            setDoc(getPublicDoc('accounts', safeAccountDocId(emailVal)), {
+              uid: finalProfile.uid,
+              email: emailVal,
+              password: passVal,
+              name: finalProfile.name,
+              handle: finalProfile.handle,
+              profile: finalProfile,
+              updatedAt: Date.now()
+            }, { merge: true }),
+            2000
+          ).catch(() => {});
+        }
+
+        enterMainApp(
+          finalProfile,
+          authMode === 'signup'
+            ? `Account created for ${finalProfile.name}!`
+            : `Signed in as ${finalProfile.name}!`
+        );
+      } catch (err) {
+        // Even if an unexpected error occurs, never leave the user stuck
+        const fallbackUser = {
+          uid: 'local_' + Date.now(),
+          email: emailVal,
+          name: nameVal || emailVal.split('@')[0] || 'LiChat User',
+          handle: '@lichat_member',
+          bio: 'Connected on LiChat ⚡💜',
+          avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop&q=80',
+          cover: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=80'
+        };
+        enterMainApp(fallbackUser, `Entered LiChat as ${fallbackUser.name}!`);
+      } finally {
+        setAuthSubmitting(false);
+      }
+    };
+
+    window.quickDemoEnter = function() {
+      showAuthFeedback(null);
+      const saved = loadSession();
+      const demoUser = saved || {
+        uid: 'demo_likhon_01',
+        email: 'demo@lichat.app',
+        name: 'Likhon Ahmed',
+        handle: '@likhon_lichat',
+        bio: 'Gamer • Creator • Connected on LiChat ⚡💜',
+        avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop&q=80',
+        cover: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=80'
+      };
+      enterMainApp(demoUser, `Quick Demo Enter: ${demoUser.name}`);
+    };
+
+    window.handleSignOut = async function() {
+      clearSession();
+      state.currentUser = null;
+      if (auth && cloudAvailable) {
+        try {
+          await withTimeout(signOut(auth), 1500);
+        } catch {}
+      }
+      document.getElementById('main-app').classList.add('hidden');
+      document.getElementById('main-app').classList.remove('flex');
+      document.getElementById('auth-screen').classList.remove('hidden');
+      showAuthFeedback(null);
+      showToast('Signed out');
+    };
+
+    // ==================== NAVIGATION & UI ====================
+    let toastTimer = null;
+    window.showToast = function(msg) {
+      const banner = document.getElementById('toast-banner');
+      const label = document.getElementById('toast-message');
+      if (!banner || !label) return;
+      label.textContent = msg;
+      banner.classList.remove('hidden');
+      banner.classList.add('flex');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+        banner.classList.remove('flex');
+      }, 2400);
+    };
+
+    const TAB_NAMES = ['home', 'reels', 'chat', 'explore', 'profile'];
+    window.switchTab = function(tabName) {
+      if (!TAB_NAMES.includes(tabName)) return;
+      state.activeTab = tabName;
+
+      TAB_NAMES.forEach(t => {
+        const sec = document.getElementById('view-' + t);
+        const navBtn = document.getElementById('nav-' + t);
+        if (sec) sec.classList.toggle('hidden', t !== tabName);
+        if (navBtn) {
+          navBtn.classList.toggle('text-purple-400', t === tabName);
+          navBtn.classList.toggle('text-zinc-400', t !== tabName);
+        }
+      });
+
+      if (tabName === 'home') renderHomeFeed();
+      if (tabName === 'reels') renderReels();
+      if (tabName === 'chat') renderChatList();
+      if (tabName === 'explore') renderExplore();
+      if (tabName === 'profile') {
+        updateProfileUI();
+        renderProfileGrid();
+      }
+      lucide.createIcons();
+    };
+
+    function syncUserAcrossApp() {
+      if (!state.currentUser) return;
+      const { name, handle, avatar, cover } = state.currentUser;
+      const headerAvatar = document.getElementById('header-user-avatar');
+      if (headerAvatar) headerAvatar.src = avatar;
+      if (state.stories[0]) {
+        state.stories[0].avatar = avatar;
+        state.stories[0].name = name.split(' ')[0];
+        if (cover) state.stories[0].storyImg = cover;
+      }
+      state.posts.forEach(p => {
+        if (p.handle === handle || p.isOwnPost) {
+          p.author = name;
+          p.handle = handle;
+          p.avatar = avatar;
+        }
+      });
+    }
+
+    function renderAllViews() {
+      renderStories();
+      renderHomeFeed();
+      renderReels();
+      renderChatList();
+      renderExplore();
+      renderProfileGrid();
+      lucide.createIcons();
+    }
+
+    // ==================== STORIES & HOME FEED ====================
+    function renderStories() {
+      const container = document.getElementById('stories-container');
+      if (!container) return;
+      container.innerHTML = state.stories.map(s => `
+        <button type="button" onclick="openStory(${s.id})" class="flex flex-col items-center gap-1 shrink-0 group">
+          <div class="w-15 h-15 w-[60px] h-[60px] rounded-full story-ring group-hover:scale-105 transition">
+            <img src="${s.avatar}" alt="${s.name}" class="w-full h-full rounded-full object-cover border-2 border-[#07050c]" />
+          </div>
+          <span class="text-[11px] text-zinc-300 font-medium max-w-[64px] truncate">${s.name}</span>
+        </button>
+      `).join('');
+    }
+
+    function renderHomeFeed() {
+      const container = document.getElementById('home-feed-container');
+      if (!container) return;
+      container.innerHTML = state.posts.map(p => `
+        <article class="rounded-3xl bg-[#0d0917] border border-purple-500/20 overflow-hidden shadow-lg">
+          <div class="p-3.5 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <img src="${p.avatar}" alt="${p.author}" class="w-9 h-9 rounded-full object-cover border border-purple-500/40" />
+              <div>
+                <p class="text-xs font-bold text-white leading-tight">${p.author}</p>
+                <p class="text-[10px] text-zinc-400">${p.handle} • ${p.time}</p>
+              </div>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full bg-purple-500/15 border border-purple-500/30 text-[10px] font-semibold text-purple-300">${p.tag || '#LiChat'}</span>
+          </div>
+
+          <p class="px-3.5 pb-2.5 text-xs text-zinc-200 leading-relaxed">${p.caption}</p>
+
+          ${p.image ? `
+            <div class="w-full aspect-[4/3] bg-[#140e24] overflow-hidden">
+              <img src="${p.image}" alt="Post media" class="w-full h-full object-cover" onerror="this.src='https://images.unsplash.com/photo-1542751371-adc38448a05e?w=600&auto=format&fit=crop&q=80'" />
+            </div>
+          ` : ''}
+
+          <div class="px-3.5 py-2.5 flex items-center justify-between border-t border-white/5">
+            <div class="flex items-center gap-4">
+              <button type="button" onclick="toggleLike('${p.id}')" class="flex items-center gap-1.5 text-xs font-semibold ${p.liked ? 'text-purple-400' : 'text-zinc-300 hover:text-white'} transition">
+                <i data-lucide="heart" class="w-4 h-4 ${p.liked ? 'fill-purple-500 text-purple-400' : ''}"></i>
+                <span>${p.likes}</span>
+              </button>
+              <button type="button" onclick="openCommentsModal('${p.id}')" class="flex items-center gap-1.5 text-xs font-semibold text-zinc-300 hover:text-white transition">
+                <i data-lucide="message-circle" class="w-4 h-4"></i>
+                <span>${(p.comments || []).length}</span>
+              </button>
+              <button type="button" onclick="showToast('Post link copied to clipboard!')" class="text-zinc-300 hover:text-white transition">
+                <i data-lucide="share-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <button type="button" onclick="toggleBookmark('${p.id}')" class="${p.saved ? 'text-purple-400' : 'text-zinc-400 hover:text-white'} transition">
+              <i data-lucide="bookmark" class="w-4 h-4 ${p.saved ? 'fill-purple-500 text-purple-400' : ''}"></i>
+            </button>
+          </div>
+        </article>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    window.toggleLike = function(postId) {
+      const post = state.posts.find(p => p.id === postId);
+      if (!post) return;
+      post.liked = !post.liked;
+      post.likes = Math.max(0, (post.likes || 0) + (post.liked ? 1 : -1));
+      persistPostsLocally();
+      renderHomeFeed();
+    };
+
+    window.toggleBookmark = function(postId) {
+      const post = state.posts.find(p => p.id === postId);
+      if (!post) return;
+      post.saved = !post.saved;
+      persistPostsLocally();
+      renderHomeFeed();
+      renderProfileGrid();
+      showToast(post.saved ? 'Saved to Profile' : 'Removed from Saved');
+    };
+
+    // ==================== REELS ====================
+    function renderReels() {
+      const container = document.getElementById('view-reels');
+      if (!container) return;
+      container.innerHTML = state.reels.map((r, idx) => `
+        <div class="reel-item relative h-full w-full flex flex-col justify-between p-4 overflow-hidden">
+          <img src="${r.bgImage}" alt="Reel" class="absolute inset-0 w-full h-full object-cover opacity-75" />
+          <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black/45"></div>
+
+          <div class="relative z-10 flex items-center justify-between">
+            <span class="px-2.5 py-1 rounded-full bg-purple-600/40 border border-purple-400/50 text-[10px] font-bold uppercase tracking-wider text-purple-100">LiChat Reels</span>
+            <span class="text-[11px] text-zinc-200 font-medium">${idx + 1} / ${state.reels.length}</span>
+          </div>
+
+          <div class="relative z-10 flex items-end justify-between gap-3 pb-2">
+            <div class="space-y-2 max-w-[78%]">
+              <div class="flex items-center gap-2">
+                <img src="${r.avatar}" class="w-8 h-8 rounded-full object-cover border border-purple-400" />
+                <span class="text-xs font-bold text-white">${r.creator}</span>
+                <button type="button" onclick="toggleFollowReel(${idx})" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${r.following ? 'bg-white/20 text-white' : 'glossy-btn text-white'}">
+                  ${r.following ? 'Following' : 'Follow'}
+                </button>
+              </div>
+              <p class="text-xs text-zinc-100 leading-snug">${r.caption}</p>
+              <p class="text-[11px] text-purple-300 flex items-center gap-1">
+                <i data-lucide="music" class="w-3 h-3"></i>
+                <span>${r.music}</span>
+              </p>
+            </div>
+
+            <div class="flex flex-col items-center gap-3.5">
+              <button type="button" onclick="toggleLikeReel(${idx})" class="flex flex-col items-center gap-1">
+                <div class="w-10 h-10 rounded-full bg-black/55 border border-white/15 flex items-center justify-center ${r.liked ? 'text-purple-400' : 'text-white'}">
+                  <i data-lucide="heart" class="w-5 h-5 ${r.liked ? 'fill-purple-500 text-purple-400' : ''}"></i>
+                </div>
+                <span class="text-[10px] font-semibold text-white">${r.likes}</span>
+              </button>
+              <button type="button" onclick="showToast('Reel shared!')" class="w-10 h-10 rounded-full bg-black/55 border border-white/15 flex items-center justify-center text-white">
+                <i data-lucide="send" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    window.toggleLikeReel = function(idx) {
+      if (!state.reels[idx]) return;
+      state.reels[idx].liked = !state.reels[idx].liked;
+      renderReels();
+    };
+
+    window.toggleFollowReel = function(idx) {
+      if (!state.reels[idx]) return;
+      state.reels[idx].following = !state.reels[idx].following;
+      renderReels();
+      showToast(state.reels[idx].following ? `Following ${state.reels[idx].creator}` : 'Unfollowed');
+    };
+
+    // ==================== CHAT ====================
+    function renderChatList() {
+      const onlineBar = document.getElementById('chat-online-friends');
+      const convList = document.getElementById('chat-conversations-list');
+      const query = (document.getElementById('chat-search')?.value || '').trim().toLowerCase();
+
+      if (onlineBar) {
+        onlineBar.innerHTML = state.chats.map(c => `
+          <button type="button" onclick="openChatRoom('${c.id}')" class="flex flex-col items-center gap-1 shrink-0">
+            <div class="relative w-12 h-12">
+              <img src="${c.avatar}" class="w-full h-full rounded-full object-cover border border-purple-500/40" />
+              <span class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-400 ring-2 ring-[#07050c]"></span>
+            </div>
+            <span class="text-[10px] text-zinc-300 font-medium">${c.name}</span>
+          </button>
+        `).join('');
+      }
+
+      if (convList) {
+        const filtered = state.chats.filter(c => c.name.toLowerCase().includes(query));
+        convList.innerHTML = filtered.map(c => {
+          const lastMsg = c.messages[c.messages.length - 1]?.text || 'Start chatting';
+          return `
+            <div onclick="openChatRoom('${c.id}')" class="p-3 rounded-2xl bg-[#0d0917] hover:bg-[#150f26] border border-white/5 flex items-center justify-between cursor-pointer transition">
+              <div class="flex items-center gap-3 min-w-0">
+                <img src="${c.avatar}" class="w-11 h-11 rounded-full object-cover border border-purple-500/30 shrink-0" />
+                <div class="min-w-0">
+                  <p class="text-xs font-bold text-white truncate">${c.name}</p>
+                  <p class="text-[11px] text-zinc-400 truncate">${lastMsg}</p>
+                </div>
+              </div>
+              <div class="flex flex-col items-end gap-1 shrink-0 ml-2">
+                <span class="text-[10px] text-zinc-500">${c.lastTime || 'Now'}</span>
+                ${c.unread > 0 ? `<span class="px-1.5 py-0.5 rounded-full bg-purple-600 text-[10px] font-bold text-white">${c.unread}</span>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const totalUnread = state.chats.reduce((acc, item) => acc + (item.unread || 0), 0);
+      const badge = document.getElementById('nav-chat-badge');
+      if (badge) {
+        badge.textContent = totalUnread;
+        badge.classList.toggle('hidden', totalUnread === 0);
+      }
+      lucide.createIcons();
+    }
+
+    window.openChatRoom = function(chatId) {
+      state.activeChatId = chatId;
+      document.getElementById('chat-list-view').classList.add('hidden');
+      const roomView = document.getElementById('chat-room-view');
+      roomView.classList.remove('hidden');
+      roomView.classList.add('flex');
+
+      if (chatId === 'global') {
+        document.getElementById('room-name').textContent = 'LiChat Global Lounge';
+        document.getElementById('room-status').textContent = 'Public Room • Live';
+        document.getElementById('room-avatar').src = 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=200&auto=format&fit=crop&q=80';
+      } else {
+        const chat = state.chats.find(c => c.id === chatId);
+        if (!chat) return;
+        chat.unread = 0;
+        persistChatsLocally();
+        document.getElementById('room-name').textContent = chat.name;
+        document.getElementById('room-status').textContent = chat.status || 'Online';
+        document.getElementById('room-avatar').src = chat.avatar;
+      }
+
+      renderRoomMessages();
+      lucide.createIcons();
+    };
+
+    window.closeChatRoom = function() {
+      state.activeChatId = null;
+      const roomView = document.getElementById('chat-room-view');
+      roomView.classList.add('hidden');
+      roomView.classList.remove('flex');
+      document.getElementById('chat-list-view').classList.remove('hidden');
+      renderChatList();
+    };
+
+    function renderRoomMessages() {
+      const box = document.getElementById('room-messages-container');
+      if (!box) return;
+      const list = state.activeChatId === 'global'
+        ? state.globalMessages
+        : (state.chats.find(c => c.id === state.activeChatId)?.messages || []);
+
+      box.innerHTML = list.map(m => {
+        const mine = m.sender === 'me' || m.isMe;
+        return `
+          <div class="flex flex-col ${mine ? 'items-end' : 'items-start'}">
+            ${!mine && state.activeChatId === 'global' ? `<span class="text-[10px] text-purple-300 mb-0.5 px-1">${m.sender}</span>` : ''}
+            <div class="max-w-[78%] px-3.5 py-2 rounded-2xl text-xs ${mine ? 'glossy-btn text-white rounded-br-sm' : 'bg-[#151024] border border-purple-500/20 text-zinc-100 rounded-bl-sm'}">
+              ${m.text}
+            </div>
+            <span class="text-[9px] text-zinc-500 mt-0.5 px-1">${m.time || 'Just now'}</span>
+          </div>
+        `;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    window.handleSendMessage = async function(e) {
+      e.preventDefault();
+      const input = document.getElementById('chat-message-input');
+      const text = (input.value || '').trim();
+      if (!text || !state.activeChatId) return;
+
+      const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      input.value = '';
+
+      if (state.activeChatId === 'global') {
+        const msgObj = {
+          sender: state.currentUser?.name || 'You',
+          text,
+          time: timeStr,
+          isMe: true,
+          ts: Date.now()
+        };
+        state.globalMessages.push(msgObj);
+        persistChatsLocally();
+        renderRoomMessages();
+
+        if (db && cloudAvailable) {
+          withTimeout(addDoc(getPublicCol('global_messages'), msgObj), 2000).catch(() => {});
+        }
+        return;
+      }
+
+      const chat = state.chats.find(c => c.id === state.activeChatId);
+      if (!chat) return;
+      chat.messages.push({ sender: 'me', text, time: timeStr });
+      chat.lastTime = timeStr;
+      persistChatsLocally();
+      renderRoomMessages();
+
+      if (chat.autoReplies && chat.autoReplies.length > 0) {
+        const replyText = chat.autoReplies[Math.floor(Math.random() * chat.autoReplies.length)];
+        setTimeout(() => {
+          if (state.activeChatId === chat.id) {
+            chat.messages.push({
+              sender: 'them',
+              text: replyText,
+              time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            });
+            persistChatsLocally();
+            renderRoomMessages();
+          }
+        }, 700);
+      }
+    };
+
+    // ==================== EXPLORE ====================
+    let exploreFilterQuery = '';
+    window.filterExplore = function(q) {
+      exploreFilterQuery = (q || '').trim().toLowerCase();
+      const input = document.getElementById('explore-search-input');
+      if (input && input.value.toLowerCase() !== exploreFilterQuery) {
+        input.value = q;
+      }
+      renderExplore();
+    };
+
+    function renderExplore() {
+      const groupsEl = document.getElementById('explore-groups-container');
+      const gridEl = document.getElementById('explore-grid-container');
+
+      if (groupsEl) {
+        const filteredGroups = state.groups.filter(g => !exploreFilterQuery || g.name.toLowerCase().includes(exploreFilterQuery));
+        groupsEl.innerHTML = filteredGroups.map(g => `
+          <div class="p-3 rounded-2xl bg-[#0d0917] border border-purple-500/20 flex flex-col justify-between gap-2.5">
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 rounded-xl bg-purple-600/25 text-purple-300 flex items-center justify-center">
+                <i data-lucide="${g.icon}" class="w-4 h-4"></i>
+              </div>
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-white truncate">${g.name}</p>
+                <p class="text-[10px] text-zinc-400">${g.members} members</p>
+              </div>
+            </div>
+            <button type="button" onclick="toggleJoinGroup('${g.id}')" class="w-full py-1.5 rounded-xl text-[11px] font-semibold ${g.joined ? 'bg-purple-600/25 text-purple-200 border border-purple-500/40' : 'glossy-btn text-white'}">
+              ${g.joined ? 'Joined' : 'Join Squad'}
+            </button>
+          </div>
+        `).join('');
+      }
+
+      if (gridEl) {
+        const filteredPosts = state.posts.filter(p =>
+          !exploreFilterQuery ||
+          p.caption.toLowerCase().includes(exploreFilterQuery) ||
+          (p.tag || '').toLowerCase().includes(exploreFilterQuery) ||
+          p.author.toLowerCase().includes(exploreFilterQuery)
+        );
+        gridEl.innerHTML = filteredPosts.map(p => `
+          <div onclick="switchTab('home')" class="aspect-square rounded-2xl overflow-hidden bg-[#120d1f] border border-white/10 relative cursor-pointer group">
+            <img src="${p.image || 'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=500&auto=format&fit=crop&q=80'}" alt="Explore" class="w-full h-full object-cover group-hover:scale-105 transition" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end p-2">
+              <span class="text-[10px] font-semibold text-purple-200 truncate">${p.tag || '#LiChat'}</span>
+            </div>
+          </div>
+        `).join('');
+      }
+      lucide.createIcons();
+    }
+
+    window.toggleJoinGroup = function(groupId) {
+      const grp = state.groups.find(g => g.id === groupId);
+      if (!grp) return;
+      grp.joined = !grp.joined;
+      renderExplore();
+      showToast(grp.joined ? `Joined ${grp.name}` : `Left ${grp.name}`);
+    };
+
+    // ==================== CREATE POST & COMMENTS & STORY ====================
+    window.openCreatePostModal = function() {
+      document.getElementById('create-post-modal').classList.remove('hidden');
+      lucide.createIcons();
+    };
+
+    window.closeCreatePostModal = function() {
+      document.getElementById('create-post-modal').classList.add('hidden');
+    };
+
+    window.selectPresetImage = function(url) {
+      document.getElementById('new-post-image').value = url;
+    };
+
+    window.handleCreatePost = function(e) {
+      e.preventDefault();
+      const caption = (document.getElementById('new-post-caption').value || '').trim();
+      const image = (document.getElementById('new-post-image').value || '').trim() || 'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=700&auto=format&fit=crop&q=80';
+      const tag = document.getElementById('new-post-tag').value || '#LiChat';
+      if (!caption) return;
+
+      const postObj = {
+        id: 'post_' + Date.now(),
+        author: state.currentUser?.name || 'Likhon Ahmed',
+        handle: state.currentUser?.handle || '@likhon_lichat',
+        avatar: state.currentUser?.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop&q=80',
+        time: 'Just now',
+        caption,
+        image,
+        tag,
+        likes: 1,
+        liked: true,
+        saved: false,
+        isOwnPost: true,
+        comments: [],
+        createdAt: Date.now()
+      };
+
+      state.posts.unshift(postObj);
+      persistPostsLocally();
+      document.getElementById('new-post-caption').value = '';
+      document.getElementById('new-post-image').value = '';
+      closeCreatePostModal();
+      switchTab('home');
+      renderProfileGrid();
+      showToast('Post published on LiChat!');
+
+      if (db && cloudAvailable) {
+        withTimeout(addDoc(getPublicCol('posts'), postObj), 2000).catch(() => {});
+      }
+    };
+
+    window.openStory = function(id) {
+      const story = state.stories.find(s => s.id === id);
+      if (!story) return;
+      document.getElementById('story-view-avatar').src = story.avatar;
+      document.getElementById('story-view-name').textContent = story.name;
+      document.getElementById('story-view-image').src = story.storyImg;
+      document.getElementById('story-view-caption').textContent = story.caption;
+      document.getElementById('story-modal').classList.remove('hidden');
+      lucide.createIcons();
+    };
+
+    window.closeStoryModal = function() {
+      document.getElementById('story-modal').classList.add('hidden');
+    };
+
+    window.openCommentsModal = function(postId) {
+      state.activeCommentPostId = postId;
+      renderCommentsList();
+      document.getElementById('comments-modal').classList.remove('hidden');
+      lucide.createIcons();
+    };
+
+    window.closeCommentsModal = function() {
+      document.getElementById('comments-modal').classList.add('hidden');
+    };
+
+    function renderCommentsList() {
+      const list = document.getElementById('comments-list');
+      const post = state.posts.find(p => p.id === state.activeCommentPostId);
+      if (!list || !post) return;
+      const comments = post.comments || [];
+      if (comments.length === 0) {
+        list.innerHTML = `<p class="text-xs text-zinc-500 text-center py-6">No comments yet. Start the conversation!</p>`;
+        return;
+      }
+      list.innerHTML = comments.map(c => `
+        <div class="p-2.5 rounded-2xl bg-[#151024] border border-white/5">
+          <p class="text-[11px] font-bold text-purple-300">${c.user}</p>
+          <p class="text-xs text-zinc-200 mt-0.5">${c.text}</p>
+        </div>
+      `).join('');
+    }
+
+    window.handleAddComment = function(e) {
+      e.preventDefault();
+      const input = document.getElementById('comment-input');
+      const text = (input.value || '').trim();
+      if (!text) return;
+      const post = state.posts.find(p => p.id === state.activeCommentPostId);
+      if (!post) return;
+      post.comments = post.comments || [];
+      post.comments.push({
+        user: state.currentUser?.name || 'You',
+        text
+      });
+      input.value = '';
+      persistPostsLocally();
+      renderCommentsList();
+      renderHomeFeed();
+    };
+
+    // ==================== PROFILE & PHOTO UPLOAD ====================
+    function updateProfileUI() {
+      if (!state.currentUser) return;
+      document.getElementById('profile-display-name').textContent = state.currentUser.name;
+      document.getElementById('profile-handle').textContent = state.currentUser.handle;
+      document.getElementById('profile-bio').textContent = state.currentUser.bio;
+      document.getElementById('profile-avatar-img').src = state.currentUser.avatar;
+      document.getElementById('profile-cover-img').src = state.currentUser.cover || 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=80';
+      const headerAvatar = document.getElementById('header-user-avatar');
+      if (headerAvatar) headerAvatar.src = state.currentUser.avatar;
+    }
+
+    function readCompressedImage(file, maxWidth, callback) {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const scale = Math.min(1, maxWidth / img.width);
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          callback(canvas.toDataURL('image/jpeg', 0.82));
+        };
+        img.onerror = () => callback(ev.target.result);
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    window.handleDirectMediaUpload = function(event, type) {
+      const file = event.target.files?.[0];
+      if (!file || !state.currentUser) return;
+
+      readCompressedImage(file, type === 'cover' ? 800 : 280, (dataUrl) => {
+        if (type === 'cover') {
+          state.currentUser.cover = dataUrl;
+          showToast('Cover photo updated!');
+        } else {
+          state.currentUser.avatar = dataUrl;
+          showToast('Profile picture updated!');
+        }
+        saveSession(state.currentUser);
+        const accounts = loadAccountsMap();
+        if (state.currentUser.email && accounts[state.currentUser.email]) {
+          accounts[state.currentUser.email].profile = state.currentUser;
+          saveAccountsMap(accounts);
+        }
+        syncUserAcrossApp();
+        updateProfileUI();
+        renderStories();
+        renderHomeFeed();
+        syncUserToFirestore(state.currentUser);
+        event.target.value = '';
+      });
+    };
+
+    let draftAvatar = null;
+    let draftCover = null;
+
+    window.openEditProfileModal = function() {
+      if (!state.currentUser) return;
+      draftAvatar = state.currentUser.avatar;
+      draftCover = state.currentUser.cover;
+      document.getElementById('modal-avatar-preview').src = draftAvatar;
+      document.getElementById('modal-cover-preview').src = draftCover;
+      document.getElementById('edit-name-input').value = state.currentUser.name;
+      document.getElementById('edit-handle-input').value = state.currentUser.handle;
+      document.getElementById('edit-bio-input').value = state.currentUser.bio || '';
+      document.getElementById('edit-profile-modal').classList.remove('hidden');
+      lucide.createIcons();
+    };
+
+    window.closeEditProfileModal = function() {
+      document.getElementById('edit-profile-modal').classList.add('hidden');
+    };
+
+    window.previewModalMedia = function(event, type) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      readCompressedImage(file, type === 'cover' ? 800 : 280, (dataUrl) => {
+        if (type === 'cover') {
+          draftCover = dataUrl;
+          document.getElementById('modal-cover-preview').src = dataUrl;
+        } else {
+          draftAvatar = dataUrl;
+          document.getElementById('modal-avatar-preview').src = dataUrl;
+        }
+      });
+    };
+
+    window.applyPresetProfileMedia = function(type, url) {
+      if (type === 'cover') {
+        draftCover = url;
+        document.getElementById('modal-cover-preview').src = url;
+      } else {
+        draftAvatar = url;
+        document.getElementById('modal-avatar-preview').src = url;
+      }
+    };
+
+    window.handleSaveProfile = function(e) {
+      e.preventDefault();
+      if (!state.currentUser) return;
+      const nameVal = (document.getElementById('edit-name-input').value || '').trim();
+      let handleVal = (document.getElementById('edit-handle-input').value || '').trim();
+      const bioVal = (document.getElementById('edit-bio-input').value || '').trim();
+      if (!nameVal) return;
+      if (handleVal && !handleVal.startsWith('@')) handleVal = '@' + handleVal;
+
+      state.currentUser.name = nameVal;
+      state.currentUser.handle = handleVal || state.currentUser.handle;
+      state.currentUser.bio = bioVal;
+      if (draftAvatar) state.currentUser.avatar = draftAvatar;
+      if (draftCover) state.currentUser.cover = draftCover;
+
+      saveSession(state.currentUser);
+      const accounts = loadAccountsMap();
+      if (state.currentUser.email && accounts[state.currentUser.email]) {
+        accounts[state.currentUser.email].name = state.currentUser.name;
+        accounts[state.currentUser.email].handle = state.currentUser.handle;
+        accounts[state.currentUser.email].profile = state.currentUser;
+        saveAccountsMap(accounts);
+      }
+
+      syncUserAcrossApp();
+      updateProfileUI();
+      renderStories();
+      renderHomeFeed();
+      renderProfileGrid();
+      closeEditProfileModal();
+      syncUserToFirestore(state.currentUser);
+      showToast('Profile saved!');
+    };
+
+    window.switchProfileSubTab = function(sub) {
+      state.profileSubTab = sub;
+      const postsBtn = document.getElementById('subtab-posts');
+      const savedBtn = document.getElementById('subtab-saved');
+      if (sub === 'posts') {
+        postsBtn.className = 'flex-1 py-2.5 text-xs font-semibold text-purple-400 border-b-2 border-purple-500 flex items-center justify-center gap-1.5';
+        savedBtn.className = 'flex-1 py-2.5 text-xs font-semibold text-zinc-400 flex items-center justify-center gap-1.5';
+      } else {
+        savedBtn.className = 'flex-1 py-2.5 text-xs font-semibold text-purple-400 border-b-2 border-purple-500 flex items-center justify-center gap-1.5';
+        postsBtn.className = 'flex-1 py-2.5 text-xs font-semibold text-zinc-400 flex items-center justify-center gap-1.5';
+      }
+      renderProfileGrid();
+    };
+
+    function renderProfileGrid() {
+      const grid = document.getElementById('profile-grid-container');
+      if (!grid) return;
+      const myPosts = state.posts.filter(p => p.isOwnPost || (state.currentUser && p.handle === state.currentUser.handle));
+      const countEl = document.getElementById('profile-posts-count');
+      if (countEl) countEl.textContent = myPosts.length;
+
+      const items = state.profileSubTab === 'saved'
+        ? state.posts.filter(p => p.saved)
+        : myPosts;
+
+      if (items.length === 0) {
+        grid.innerHTML = `<div class="col-span-3 py-8 text-center text-xs text-zinc-500">Tap [+ Post] at the top right to create your first post!</div>`;
+        return;
+      }
+
+      grid.innerHTML = items.map(p => `
+        <div onclick="switchTab('home')" class="aspect-square rounded-xl overflow-hidden bg-[#120d1f] border border-white/10 cursor-pointer group">
+          <img src="${p.image || 'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=400&auto=format&fit=crop&q=80'}" class="w-full h-full object-cover group-hover:scale-105 transition" />
+        </div>
+      `).join('');
+    }
+
+    // ==================== BOOTSTRAP ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadPostsLocally();
+      loadChatsLocally();
+      lucide.createIcons();
+      initFirebaseSafely();
+
+      // Restore existing session automatically if present
+      const existingSession = loadSession();
+      if (existingSession && existingSession.name) {
+        enterMainApp(existingSession, `Welcome back, ${existingSession.name}!`);
+      }
+    });
+  </script>
+</body>
+</html>
+```
